@@ -1,4 +1,6 @@
 Alias: $PlanetExtension = http://fhir.ufp/StructureDefinition/planet
+Alias: $SpeziesValueSet = http://fhir.ufp/ValueSet/species
+Alias: $SpeziesCodeSystem = http://fhir.ufp/CodeSystem/species
 
 Profile: MeinPatientenProfil
 Parent: Patient
@@ -12,6 +14,7 @@ Description: "Dies ist ein Profil einer Patientenressource für die Übung der S
 * address 1.. MS
 * address only MeineAdresse
 * contact.address only MeineAdresse
+extension contains Spezies named spezies 1..*
 
 Profile: MeineAdresse
 Parent: Address
@@ -40,7 +43,12 @@ Description: "Dies ist ein Beispielpatient mit Minimaldaten"
   * city = "Spöck"
   * extension[planet].valueString = "Erde"
   * extension[Quadranten].valueCode = #alpha
+* extension[spezies].valueCodeableConcept.coding
+  * code = #HS
+  * system = $SpeziesCodeSystem
+  * display = "human"
 
+//
 CodeSystem: QuadrantenDerMilchstrasse
 Title: "Quadranten der Milchstraße"
 Description: "Terminologie zur Codierung der Quadranten der Milchstraße"
@@ -56,6 +64,15 @@ ValueSet: QuadrantenValueSet
 Extension: Quadranten
 * value[x] only code
 * value[x] from QuadrantenValueSet (required)
+
+Extension: Spezies
+Context: Patient, Patient.contact, RelatedPerson, Practitioner
+Description: "Extension zur Angabe der Spezies einer Person"
+* value[x] only CodeableConcept
+* value[x] from $SpeziesValueSet (required)
+* value[x].coding
+  * code 1..1 MS
+  * system 1..1 MS
 
 RuleSet: Metadaten
 * ^purpose = "Dies ist ein Test"
